@@ -8,7 +8,7 @@ app_port: 7860
 pinned: false
 ---
 
-# Papertrail — Basic PDF RAG Q&A
+# PDF_Q-and-Ans_App — Papertrail PDF RAG Q&A
 
 A small Retrieval-Augmented Generation project: upload PDFs, extract and chunk their text, embed the chunks, retrieve the most relevant passages with ChromaDB, then ask an OpenAI-compatible chat model for a cited answer grounded in those passages.
 
