@@ -1,0 +1,6 @@
+__pycache__/
+*.py[cod]
+.venv/
+chroma_data/
+.cache/
+.env
