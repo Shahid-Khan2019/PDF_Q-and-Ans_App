@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ask your PDF</title>
+<link href="https://fonts.googleapis.com/css2?family=Literata:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>Ask your PDF</h1>
+  <p>Upload a PDF, then ask questions. Answers show the passages they came from.</p>
+  <label class="drop">Choose a PDF (max 10 MB)
+    <input type="file" id="file" accept="application/pdf">
+  </label>
+  <p id="status" role="status"></p>
+  <div id="chat" aria-live="polite"></div>
+  <div class="ask">
+    <input id="q" placeholder="What is this document about?" maxlength="1000" aria-label="Your question" disabled>
+    <button id="send" disabled>Ask</button>
+  </div>
+</main>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
