@@ -25,7 +25,7 @@ There is **no FastAPI service, ChromaDB server, model API, or secret key** in th
 
 ## Run locally
 
-Requirements: Node.js 20.19+ or 22.12+.
+Requirements: Node.js 22.12 or newer.
 
 1. Open a terminal at the project root.
 2. Run `npm install` once.
