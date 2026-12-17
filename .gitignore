@@ -1,0 +1,20 @@
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# RAG data / model cache
+backend/chroma_data/
+backend/.cache/
+.cache/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
