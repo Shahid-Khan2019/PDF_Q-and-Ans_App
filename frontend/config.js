@@ -1,2 +1,1 @@
-// Replace with your Render URL (no trailing slash)
-const API_URL = "http://localhost:8000";
+const API_URL = "https://pdf-q-and-ans-app.onrender.com";
