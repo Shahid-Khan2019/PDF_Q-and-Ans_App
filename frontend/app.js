@@ -1,5 +1,6 @@
 const $ = (id) => document.getElementById(id);
-let docId = null;
+const chips = [...document.querySelectorAll("#chips button")];
+let docId = null, busy = false;
 
 function add(parent, tag, text, cls) {
   const el = document.createElement(tag);
@@ -11,57 +12,88 @@ function add(parent, tag, text, cls) {
 
 async function api(path, options) {
   const res = await fetch(API_URL + path, options).catch(() => {
-    throw new Error("Cannot reach the server. It may be waking up; retry in a minute.");
+    throw new Error("Cannot reach the server. It may be waking up, so retry in a minute.");
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Request failed.");
+  if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Request failed. Try again.");
   return data;
 }
 
-function ready(on) { $("q").disabled = $("send").disabled = !on; }
+function ready(on) { [$("q"), $("send"), ...chips].forEach((el) => (el.disabled = !on)); }
+function status(text, cls = "") { $("status").textContent = text; $("status").className = cls; }
 
-$("file").onchange = async () => {
-  const file = $("file").files[0];
-  if (!file) return;
-  ready(false);
+async function upload(file) {
+  if (!file || busy) return;
+  if (!file.name.toLowerCase().endsWith(".pdf")) return status("That is not a PDF. Choose a .pdf file.", "bad");
+  busy = true;
   docId = null;
+  ready(false);
   $("chat").textContent = "";
-  $("status").textContent = "Reading and indexing… the first request can take a minute.";
+  $("name").textContent = file.name;
+  $("drop").classList.add("busy");
+  status("Reading your document. This can take a minute.");
   const body = new FormData();
   body.append("file", file);
   try {
     const d = await api("/upload", { method: "POST", body });
     docId = d.doc_id;
-    $("status").textContent = `Ready: ${d.pages} pages, ${d.chunks} chunks.`;
+    status(`Ready: ${d.pages} pages, ${d.chunks} passages indexed.`, "ok");
+    add($("chat"), "p", "Your document is ready. Pick a question below or type your own.", "empty");
     ready(true);
   } catch (e) {
-    $("status").textContent = e.message;
+    status(e.message, "bad");
   }
+  $("drop").classList.remove("busy");
   $("file").value = "";
-};
+  busy = false;
+}
 
-async function ask() {
-  const question = $("q").value.trim();
-  if (!question || !docId) return;
-  $("q").value = "";
+// Shows **bold** text without ever inserting HTML from the model.
+function write(box, text) {
+  box.textContent = "";
+  text.split("**").forEach((part, i) => add(box, i % 2 ? "strong" : "span", part));
+}
+
+async function ask(question) {
+  question = question.trim();
+  if (!question || !docId || busy) return;
+  busy = true;
   ready(false);
-  add($("chat"), "p", question, "question");
-  const box = add($("chat"), "div", "Searching the document…", "answer");
+  $("q").value = "";
+  $("chat").querySelector(".empty")?.remove();
+  const asked = add($("chat"), "p", question, "question");
+  const box = add($("chat"), "div", "Searching your document…", "answer thinking");
+  asked.scrollIntoView({ block: "nearest" });
   try {
     const d = await api("/ask", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ doc_id: docId, question }),
     });
-    box.textContent = d.answer;
-    const det = add($("chat"), "details", "");
-    add(det, "summary", "Source passages");
-    d.sources.forEach((s) => add(det, "p", `Page ${s.page}: ${s.text}`));
+    write(box, d.answer);
+    const pages = add($("chat"), "div", "", "pages");
+    d.sources.forEach((s) => {
+      const det = add(pages, "details", "");
+      add(det, "summary", `Page ${s.page}`);
+      add(det, "p", s.text);
+    });
   } catch (e) {
     box.textContent = e.message;
   }
+  box.classList.remove("thinking");
+  $("chat").scrollTop = asked.offsetTop - $("chat").offsetTop;
+  busy = false;
   ready(true);
 }
 
-$("send").onclick = ask;
-$("q").onkeydown = (e) => { if (e.key === "Enter") ask(); };
+$("file").onchange = () => upload($("file").files[0]);
+["dragover", "dragleave", "drop"].forEach((type) =>
+  $("drop").addEventListener(type, (e) => {
+    e.preventDefault();
+    $("drop").classList.toggle("over", type === "dragover");
+    if (type === "drop") upload(e.dataTransfer.files[0]);
+  })
+);
+$("send").onclick = () => ask($("q").value);
+$("q").onkeydown = (e) => { if (e.key === "Enter") ask($("q").value); };
+chips.forEach((c) => (c.onclick = () => ask(c.textContent)));

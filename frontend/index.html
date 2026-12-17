@@ -4,22 +4,38 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ask your PDF</title>
-<link href="https://fonts.googleapis.com/css2?family=Literata:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<header>
+  <h1><span>Ask your PDF</span></h1>
+  <p>Drop in a document, ask in plain words, and see the exact pages behind every answer.</p>
+</header>
 <main>
-  <h1>Ask your PDF</h1>
-  <p>Upload a PDF, then ask questions. Answers show the passages they came from.</p>
-  <label class="drop">Choose a PDF (max 10 MB)
-    <input type="file" id="file" accept="application/pdf">
-  </label>
-  <p id="status" role="status"></p>
-  <div id="chat" aria-live="polite"></div>
-  <div class="ask">
-    <input id="q" placeholder="What is this document about?" maxlength="1000" aria-label="Your question" disabled>
-    <button id="send" disabled>Ask</button>
-  </div>
+  <aside>
+    <label class="sheet" id="drop">
+      <span class="lines" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+      <strong id="name">Drop your PDF here</strong>
+      <small>or click to choose, up to 10 MB</small>
+      <input type="file" id="file" accept="application/pdf">
+    </label>
+    <p id="status" role="status">No document yet.</p>
+  </aside>
+  <section class="desk">
+    <div id="chat" aria-live="polite">
+      <p class="empty" id="empty">Your answers will appear here. Start by adding a PDF.</p>
+    </div>
+    <div id="chips">
+      <button type="button" disabled>What is this document about?</button>
+      <button type="button" disabled>What are the key points?</button>
+      <button type="button" disabled>Which dates and numbers matter?</button>
+    </div>
+    <div class="ask">
+      <input id="q" placeholder="Ask something about your PDF" maxlength="1000" aria-label="Your question" disabled>
+      <button id="send" disabled>Ask</button>
+    </div>
+  </section>
 </main>
 <script src="config.js"></script>
 <script src="app.js"></script>
