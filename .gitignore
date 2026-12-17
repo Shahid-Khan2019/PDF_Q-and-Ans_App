@@ -1,18 +1,14 @@
-# Secrets and local environment
+# JavaScript dependencies and generated build output
+node_modules/
+dist/
+npm-debug.log*
+
+# Local secrets / caches
 .env
 .env.*
-!.env.example
-
-# Python
+.cache/
 __pycache__/
 *.py[cod]
-.venv/
-venv/
-
-# RAG data / model cache
-backend/chroma_data/
-backend/.cache/
-.cache/
 
 # OS / editor
 .DS_Store

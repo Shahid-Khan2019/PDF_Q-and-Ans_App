@@ -30,6 +30,8 @@ button { color: inherit; }
 .document-list li { display: flex; align-items: center; gap: 9px; padding: 8px 7px; border-radius: 7px; background: #fafbf9; }
 .pdf-icon { display: grid; place-items: center; width: 25px; height: 28px; color: #a45b4e; background: #faefec; border-radius: 5px; font-size: 8px; font-weight: 700; }
 .document-name { overflow: hidden; color: #4d5a52; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.remove-document { flex: 0 0 auto; padding: 1px 5px; color: #8b978e; background: transparent; border: 0; border-radius: 4px; font-size: 17px; line-height: 1; cursor: pointer; }
+.remove-document:hover, .remove-document:focus-visible { color: #a64b42; background: #faefec; outline: none; }
 .sidebar-bottom { margin-top: auto; }
 .privacy-note { display: flex; gap: 10px; padding: 12px; border-radius: 8px; background: #f7f8f5; }
 .lock-icon { color: var(--green); font-size: 17px; }

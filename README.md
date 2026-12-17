@@ -1,71 +1,65 @@
 ---
-title: Papertrail RAG API
+title: Papertrail — PDF Q&A
 emoji: 📚
 colorFrom: green
 colorTo: yellow
-sdk: docker
-app_port: 7860
+sdk: static
+app_build_command: npm run build
+app_file: dist/index.html
 pinned: false
 ---
 
-# PDF_Q-and-Ans_App — Papertrail PDF RAG Q&A
+# PDF_Q-and-Ans_App — free, browser-only PDF Q&A
 
-A small Retrieval-Augmented Generation project: upload PDFs, extract and chunk their text, embed the chunks, retrieve the most relevant passages with ChromaDB, then ask an OpenAI-compatible chat model for a cited answer grounded in those passages.
+Upload text-based PDFs and ask questions without a paid backend or API key. PDF parsing, chunking, embeddings, retrieval, and answer selection run in the user's browser. The static site can be hosted for free by Hugging Face Spaces Static SDK and Vercel.
 
-## Architecture
+## Architecture and RAG flow
 
-- **Frontend:** static HTML, CSS, and JavaScript, deployed to Vercel.
-- **API:** FastAPI, deployed as a Docker Space on Hugging Face Spaces.
-- **PDF parsing:** PyMuPDF. Scanned/image-only PDFs need OCR first.
-- **Embeddings:** `sentence-transformers/all-MiniLM-L6-v2`.
-- **Vector store:** ChromaDB, filtered by a browser-generated session ID.
-- **Answer generation:** configurable OpenAI-compatible chat-completions API. The provider API key stays on the backend.
+1. **PDF extraction:** PDF.js reads selectable text from each page locally. Scanned/image-only PDFs need OCR first.
+2. **Chunking:** page text is split into roughly 1,100-character chunks with 180-character overlap; page and filename metadata are retained.
+3. **Embeddings:** Transformers.js runs `Xenova/all-MiniLM-L6-v2` in the browser (quantized CPU weights).
+4. **Retrieval:** normalized vectors are ranked by cosine similarity in an in-memory vector index.
+5. **Answering:** the app selects matching sentences and cites the PDF/page. This free version is extractive, not a chat LLM: it does not invent a fluent synthesis.
+
+There is **no FastAPI service, ChromaDB server, model API, or secret key** in this free Static SDK version. The in-memory index is temporary: refreshing or closing the tab clears uploaded PDFs and vectors. PDF contents are not sent to an app backend, but the browser downloads public JavaScript packages and the public embedding model from their hosts on first use; the browser may cache those files.
 
 ## Run locally
 
-1. Install Python 3.11 or newer and Docker (Docker is only needed to match the Space deployment).
-2. In a terminal at the project root, create and activate a virtual environment, then install backend dependencies from `backend/requirements.txt`.
-3. Set `LLM_API_KEY` in your shell to an API key from your chosen OpenAI-compatible provider. Optionally set `LLM_BASE_URL` and `LLM_MODEL` if you use another provider/model. Do not put keys in frontend files.
-4. Start the API from the `backend` directory with `uvicorn main:app --reload --port 7860`.
-5. In another terminal, serve the project root as a static site, for example with `npx serve . -l 8080` (or the Live Server VS Code extension if already installed).
-6. Open `http://localhost:8080`. `config.js` points to `http://localhost:7860` by default. Allow that origin through `CORS_ORIGINS` if you have changed the backend configuration.
+Requirements: Node.js 20.19+ or 22.12+.
 
-The first upload downloads the embedding model; expect a slower first start. The starter accepts PDF files up to 20 MB and 500 pages. Documents are stored on the backend disk, separated by the session ID in the browser's local storage.
+1. Open a terminal at the project root.
+2. Run `npm install` once.
+3. Run `npm run dev` and open the local URL printed by Vite.
+4. Upload a small text-based PDF. The first upload downloads the browser embedding model (about 50 MB for the quantized weights; allow extra time and bandwidth for runtime files). Later use may reuse the browser cache.
 
-## Deploy the backend to Hugging Face Spaces
+Use `npm run build` to generate the static site in `dist/`; `npm run preview` previews that build locally.
 
-1. Create a new Space and select **Docker** as the SDK. The project root has the required `Dockerfile` and Hugging Face README metadata; that Dockerfile builds the API from `backend/`.
-2. Push the project root contents to the Space's Git repository (in addition to the GitHub push described below). Alternatively, deploy only the contents of `backend/` as a separate Space repository; `backend/Dockerfile` and `backend/README.md` are also provided for that layout.
-3. In Space **Settings → Variables and secrets**, add `LLM_API_KEY` as a secret. Add `LLM_MODEL` and `LLM_BASE_URL` as variables if you are not using the defaults. Never add the key to GitHub or the frontend.
-4. Set `CORS_ORIGINS` to your exact Vercel production URL (and preview URL if needed), comma-separated. Use `*` only for a quick public demo; it is not access control.
-5. Enable persistent storage for the Space if you need indexed PDFs to survive container restarts. Chroma is stored under `/data/chroma` in the image. Without persistent storage, Space restarts can erase the index.
-6. Wait for the Space to build, then verify `https://<your-space-name>.hf.space/health` returns `{"status":"ok","service":"papertrail-rag"}`.
+## Deploy to a free Hugging Face Static Space
 
-## Deploy the frontend to Vercel
+1. Sign in to Hugging Face and choose **Create new Space**.
+2. Name it, set visibility to **Public**, and choose **Static** as the SDK. Static Spaces are free; choose no paid compute or storage add-ons.
+3. Once created, add this project to that Space's Git repository. The README metadata already declares `sdk: static`, `app_build_command: npm run build`, and `app_file: dist/index.html`. For the first push, use the Space's Git URL as an additional remote:
 
-1. Edit `config.js` and set `API_BASE_URL` to the Space URL, for example `https://<your-space-name>.hf.space` (no trailing slash).
-2. Create a GitHub repository and push this project. Keep the frontend files at the repository root; the backend remains in `backend/`.
-3. In Vercel, import the frontend repository. Leave the root directory at `./`; this is a static site and needs no build command. `vercel.json` configures the static output.
-4. After the Vercel deployment finishes, set `CORS_ORIGINS` in the Space settings to the final Vercel URL and restart/rebuild the Space if requested.
-5. Open the Vercel site, upload a small text-based PDF, and ask a question. Check that the answer includes source excerpts and that the browser's developer console has no CORS errors.
+	```powershell
+	git remote add hf https://huggingface.co/spaces/<YOUR-HF-USERNAME>/<YOUR-SPACE-NAME>.git
+	git push -u hf main
+	```
 
-## GitHub push (you do this after reviewing)
+	Replace both placeholders. If the Space has an initial commit and Git rejects the push, first inspect the Space repository. Do not force-push over work you want to keep; merge its initial history if needed.
+4. Wait for the static build to finish, then open the Space URL. The first PDF upload needs an internet connection to fetch the embedding model.
 
-1. Create a new empty GitHub repository (do not add a README if you plan to push this existing README).
-2. In VS Code, open **Source Control**, initialize the repository if prompted, review the changed files, and commit them.
-3. Add the GitHub repository as the remote and push the branch. VS Code can prompt you to sign in to GitHub. Keep all API keys out of commits.
-4. If you choose a separate backend repository for Hugging Face, copy the contents of `backend/` to that repository's root and keep its `README.md` there for Space metadata.
+## Deploy to free Vercel hosting
 
-## Important limitations
+1. Sign in to Vercel and import the existing GitHub repository `Shahid-Khan2019/PDF_Q-and-Ans_App`.
+2. Keep the project root as the **Root Directory**. Vercel reads `vercel.json`, runs `npm run build`, and publishes `dist/`.
+3. Choose Vercel's free plan and deploy. No environment variables or API secrets are needed.
+4. After future code changes, commit and push to GitHub; Vercel will redeploy from that repository automatically.
 
-- This is a learning/demo starter, not a multi-tenant production service. Browser session IDs isolate retrieval in the UI but are not authentication. A public API can be called by anyone who knows its URL and can use your model-provider quota. Add authentication, rate limiting, and quotas before sharing widely.
-- Keep provider credentials in Hugging Face Space secrets. A static frontend cannot safely hold secrets.
-- Chroma data is local to the Space container unless persistent storage is enabled. This starter is optimized for one demo deployment, not high availability.
-- PDF text extraction does not perform OCR; scanned PDFs return a helpful error.
-- The first request may be slow while the embedding model downloads and loads.
+## Limits and privacy notes
 
-## API
-
-- `GET /health` — liveness check.
-- `POST /upload` — multipart form fields `file` and `session_id`.
-- `POST /query` — JSON body with `question`, `session_id`, and optional `top_k` (1–8).
+- Free hosting limits and model-host bandwidth policies can change; model execution occurs on each visitor's device and uses that device's CPU/RAM/bandwidth.
+- The first model load can be slow; low-powered phones may struggle. A compatible WebGPU path is not required by this starter.
+- Text extraction cannot read scanned PDFs or guarantee correct reading order for complex columns/tables.
+- Uploaded documents and embeddings exist only in the open tab's memory and are cleared when the page is refreshed or closed.
+- This implementation uses a lightweight in-browser vector list rather than ChromaDB. ChromaDB needs a running database/backend, which conflicts with the user's no-compute Static SDK requirement.
+- Answers are selected from source sentences, not generated by an LLM. Check the cited passages.

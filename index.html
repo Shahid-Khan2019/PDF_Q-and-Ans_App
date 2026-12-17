@@ -4,14 +4,13 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#f6f7f4" />
-    <meta name="description" content="Ask clear, cited questions about your PDF documents." />
+    <meta name="description" content="Ask questions about PDFs with private, in-browser retrieval." />
     <title>Papertrail — PDF answers, grounded in your files</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css" />
-    <script src="config.js"></script>
-    <script src="app.js" defer></script>
+    <script type="module" src="/app.js"></script>
   </head>
   <body>
     <div class="app-shell">
@@ -23,7 +22,7 @@
         <div class="workspace-label">YOUR WORKSPACE</div>
         <section class="document-panel">
           <div class="section-heading"><h2>Documents</h2><span id="document-count" class="count-badge">0</span></div>
-          <p class="sidebar-copy">Add PDFs to build your private reading space.</p>
+          <p class="sidebar-copy">PDFs are read and searched in this browser.</p>
           <button class="upload-card" id="choose-files" type="button">
             <span class="upload-icon"><svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14.5v3A2.5 2.5 0 0 0 7.5 20h9a2.5 2.5 0 0 0 2.5-2.5v-3"/></svg></span>
             <span><strong>Add PDF files</strong><small>PDF only · up to 20 MB each</small></span>
@@ -35,8 +34,8 @@
           <ul id="document-list" class="document-list" aria-label="Uploaded documents"></ul>
         </section>
         <div class="sidebar-bottom">
-          <div class="privacy-note"><span class="lock-icon">◈</span><p><strong>Session-scoped</strong><br />Your documents are kept separate from other browser sessions.</p></div>
-          <div class="sidebar-footer"><span class="status-dot"></span><span id="connection-label">Checking connection…</span></div>
+          <div class="privacy-note"><span class="lock-icon">◈</span><p><strong>On-device processing</strong><br />PDF text stays in this tab; nothing is sent to an app server.</p></div>
+          <div class="sidebar-footer"><span class="status-dot"></span><span id="connection-label">Local model not loaded</span></div>
         </div>
       </aside>
 
@@ -46,7 +45,7 @@
           <div class="intro" id="intro">
             <div class="eyebrow"><span class="eyebrow-line"></span> YOUR RESEARCH, IN CONTEXT</div>
             <h1>Good questions<br />start with <em>good sources.</em></h1>
-            <p class="intro-copy">Upload a PDF and ask anything. Papertrail finds the relevant passages and answers with citations you can check.</p>
+            <p class="intro-copy">Upload a PDF and ask a question. Papertrail embeds and searches its passages in your browser, then shows the best-matching sentences with page citations.</p>
             <div class="suggestions-label">TRY ASKING</div>
             <div class="suggestion-list">
               <button class="suggestion" data-question="What are the main takeaways?">What are the main takeaways? <span>↗</span></button>
@@ -60,7 +59,7 @@
             <textarea id="question-input" rows="1" placeholder="Ask a question about your PDFs…" maxlength="2000" required></textarea>
             <div class="composer-footer"><span class="composer-hint"><span class="sparkle">✳</span> Answers are grounded in your uploaded sources</span><button class="send-button" type="submit" aria-label="Send question"><span>Ask</span><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button></div>
           </form>
-          <p class="fine-print">AI can make mistakes. Check the cited passages in your documents.</p>
+          <p class="fine-print">Local, extractive answers: check the cited passages. Scanned PDFs need OCR first.</p>
         </section>
       </main>
     </div>
